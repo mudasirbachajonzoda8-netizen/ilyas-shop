@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.title }} — ILYAS SHOP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f4f4; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .pdd-red { background-color: #e02e24; }
+        .pdd-red-text { color: #e02e24; }
+        .size-pill.active { background-color: #fceae9; color: #e02e24; border-color: #e02e24; font-weight: 700; }
+        .thumb.active { border: 2px solid #e02e24; }
+    </style>
+</head>
+<body class="pb-24">
+
+    <header class="bg-white sticky top-0 z-40 shadow-sm border-b">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2 text-gray-700 hover:text-[#e02e24] font-bold text-sm">
+                <i class="fas fa-arrow-left"></i> В каталог
+            </a>
+            <span class="font-black text-base pdd-red-text">ILYAS SHOP</span>
+            <a href="https://t.me/ddavlatovvv" target="_blank" class="text-xs bg-blue-500 text-white px-3 py-1.5 rounded-full font-bold">
+                <i class="fab fa-telegram-plane mr-1"></i> Поддержка
+            </a>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="max-w-3xl mx-auto px-4 mt-3">
+                {% for category, message in messages %}
+                    <div class="p-3 rounded-xl text-sm font-medium bg-green-100 text-green-900 border border-green-300 shadow-sm">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="max-w-3xl mx-auto mt-3 space-y-3 px-0 sm:px-4">
+        
+        <!-- Галерея фото -->
+        <div class="bg-white sm:rounded-2xl overflow-hidden shadow-sm">
+            <div class="relative aspect-square sm:aspect-[4/3] bg-gray-100 flex items-center justify-center overflow-hidden">
+                <img id="mainPhoto" src="{{ photos[0] }}" alt="{{ product.title }}" class="w-full h-full object-cover transition duration-300">
+                <button onclick="prevPhoto()" class="absolute left-3 bg-black/40 hover:bg-black/70 text-white w-9 h-9 rounded-full flex items-center justify-center">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button onclick="nextPhoto()" class="absolute right-3 bg-black/40 hover:bg-black/70 text-white w-9 h-9 rounded-full flex items-center justify-center">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <div id="photoCounter" class="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-3 py-1 rounded-full font-bold">
+                    1 / {{ photos|length }}
+                </div>
+            </div>
+
+            <div class="p-3 flex gap-2 overflow-x-auto bg-white border-t">
+                {% for img in photos %}
+                    <img src="{{ img }}" onclick="setPhoto({{ loop.index0 }})" 
+                         class="thumb w-16 h-16 object-cover rounded-lg cursor-pointer border-2 {{ 'active' if loop.index0 == 0 else 'border-transparent' }}">
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Цена и условия -->
+        <div class="bg-white p-4 sm:rounded-2xl shadow-sm">
+            <div class="flex items-baseline justify-between">
+                <div class="flex items-baseline gap-2">
+                    <span class="pdd-red-text font-black text-3xl">{{ "%.0f"|format(product.group_price) }} <span class="text-sm">сом.</span></span>
+                    <span class="text-gray-400 text-sm line-through">{{ "%.0f"|format(product.solo_price) }} сом.</span>
+                    <span class="bg-red-100 text-[#e02e24] text-xs font-bold px-2 py-0.5 rounded">Цена в группе</span>
+                </div>
+                <span class="text-xs text-gray-500">Продано {{ product.sold_count }}+</span>
+            </div>
+
+            <h1 class="text-base sm:text-lg font-bold text-gray-900 mt-2 leading-snug">
+                {{ product.title }}
+            </h1>
+
+            <div class="mt-3 bg-green-50 border border-green-200 rounded-xl p-3 space-y-1.5 text-xs text-green-900">
+                <div class="flex items-center gap-2 font-bold">
+                    <i class="fas fa-truck text-green-600"></i>
+                    <span>Доставка: от 15 до 25 дней</span>
+                </div>
+                <div class="flex items-center gap-2 font-bold">
+                    <i class="fas fa-shield-alt text-green-600"></i>
+                    <span>Оплата: 50% предоплата (Гарантия возврата)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fab fa-telegram text-blue-500"></i>
+                    <span>Поддержка: <a href="https://t.me/ddavlatovvv" target="_blank" class="underline font-bold text-blue-600">@ddavlatovvv</a></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Выбор размера -->
+        <div class="bg-white p-4 sm:rounded-2xl shadow-sm">
+            <div class="flex justify-between items-center mb-2.5">
+                <span class="text-sm font-bold text-gray-800">Выберите размер / вариант:</span>
+                <span id="chosenSizeLabel" class="text-xs font-bold pdd-red-text">{{ sizes[0] }}</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                {% for sz in sizes %}
+                    <button type="button" onclick="selectSize(this, '{{ sz }}')" 
+                            class="size-pill border border-gray-300 px-3.5 py-2 rounded-lg text-xs font-medium transition {{ 'active' if loop.index0 == 0 else '' }}">
+                        {{ sz }}
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- О товаре -->
+        <div class="bg-white p-4 sm:rounded-2xl shadow-sm">
+            <h2 class="text-base font-bold text-gray-900 border-b pb-2 mb-3">О товаре</h2>
+            <p class="text-sm text-gray-700 leading-relaxed">{{ product.description }}</p>
+            <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600 bg-gray-50 p-3 rounded-xl">
+                <div><span class="text-gray-400">Категория:</span> <b>{{ product.category }}</b></div>
+                <div><span class="text-gray-400">Доставка:</span> <b>15–25 дней</b></div>
+                <div><span class="text-gray-400">Предоплата 50%:</span> <b>{{ "%.0f"|format(product.group_price / 2) }} сом.</b></div>
+                <div><span class="text-gray-400">Гарантия:</span> <b>Проверка перед отправкой</b></div>
+            </div>
+        </div>
+
+        <!-- Отзывы -->
+        <div class="bg-white p-4 sm:rounded-2xl shadow-sm">
+            <div class="flex items-center justify-between border-b pb-2 mb-3">
+                <h2 class="text-base font-bold text-gray-900">Отзывы покупателей ({{ reviews|length }})</h2>
+                <span class="text-xs text-yellow-500 font-bold"><i class="fas fa-star"></i> 4.9 / 5.0</span>
+            </div>
+
+            <div class="space-y-3 mb-5">
+                {% for r in reviews %}
+                    <div class="border-b border-gray-100 pb-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-gray-800">{{ r.author }}</span>
+                            <span class="text-[11px] text-gray-400">{{ r.date_str }}</span>
+                        </div>
+                        <div class="text-yellow-400 text-xs my-1">
+                            {% for _ in range(r.rating) %}<i class="fas fa-star"></i>{% endfor %}
+                        </div>
+                        <p class="text-xs text-gray-700">{{ r.comment }}</p>
+                    </div>
+                {% else %}
+                    <p class="text-xs text-gray-400">Пока нет отзывов. Будьте первым!</p>
+                {% endfor %}
+            </div>
+
+            <form action="/product/{{ product.id }}/review" method="POST" class="bg-gray-50 p-3 rounded-xl space-y-2.5">
+                <div class="text-xs font-bold text-gray-700">Оставить отзыв:</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" name="author" value="{{ user or '' }}" placeholder="Ваше имя" required class="border rounded-lg px-3 py-1.5 text-xs bg-white">
+                    <select name="rating" class="border rounded-lg px-3 py-1.5 text-xs bg-white">
+                        <option value="5">⭐⭐⭐⭐⭐ (5 - Отлично)</option>
+                        <option value="4">⭐⭐⭐⭐ (4 - Хорошо)</option>
+                        <option value="3">⭐⭐⭐ (3 - Нормально)</option>
+                    </select>
+                </div>
+                <textarea name="comment" rows="2" required placeholder="Напишите отзыв о товаре..." class="w-full border rounded-lg px-3 py-2 text-xs bg-white"></textarea>
+                <button type="submit" class="bg-gray-800 hover:bg-black text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                    Опубликовать отзыв
+                </button>
+            </form>
+        </div>
+
+    </main>
+
+    <!-- Нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white border-t shadow-lg z-40">
+        <div class="max-w-3xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+            <a href="https://t.me/ddavlatovvv" target="_blank" class="flex flex-col items-center justify-center px-3 text-gray-600 hover:text-blue-600">
+                <i class="fab fa-telegram-plane text-lg text-blue-500"></i>
+                <span class="text-[10px] font-bold">Чат</span>
+            </a>
+
+            <div class="flex-1 grid grid-cols-2 gap-2">
+                <button onclick="openCheckout('solo', {{ product.solo_price }})" class="bg-[#fceae9] text-[#e02e24] py-2 rounded-xl text-xs font-bold">
+                    Купить один<br><span class="text-sm font-black">{{ "%.0f"|format(product.solo_price) }} сом.</span>
+                </button>
+                <button onclick="openCheckout('group', {{ product.group_price }})" class="pdd-red text-white py-2 rounded-xl text-xs font-bold shadow">
+                    Купить в группе<br><span class="text-sm font-black">{{ "%.0f"|format(product.group_price) }} сом.</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно ОПЛАТЫ И ЗАГРУЗКИ ЧЕКА -->
+    <div id="checkoutModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 relative shadow-2xl max-h-[92vh] overflow-y-auto">
+            <button onclick="document.getElementById('checkoutModal').classList.add('hidden')" class="absolute top-3 right-4 text-gray-400 hover:text-gray-700 text-2xl">&times;</button>
+            
+            <h3 class="text-lg font-black text-gray-900">Оплата и загрузка чека</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Выбран размер: <b id="modalSizeText" class="pdd-red-text">{{ sizes[0] }}</b></p>
+
+            <div class="mt-3 bg-red-50 border border-red-200 rounded-xl p-3">
+                <div class="flex justify-between text-xs text-gray-600">
+                    <span>Полная стоимость товара:</span>
+                    <span class="font-bold"><span id="modalTotal"></span> сом.</span>
+                </div>
+                <div class="flex justify-between text-sm font-black pdd-red-text mt-1 pt-1 border-t border-red-200">
+                    <span>Переведите сейчас (50%):</span>
+                    <span><span id="modalPrepay"></span> сом.</span>
+                </div>
+                <div class="text-[11px] text-gray-500 mt-1">
+                    Доставка 15–25 дней. Остальные 50% при получении.
+                </div>
+            </div>
+
+            <!-- Реквизиты -->
+            <div class="mt-3 space-y-2">
+                <div class="text-xs font-bold text-gray-700">1. Переведите 50% на один из счетов (нажмите для копии):</div>
+                
+                <div onclick="copyText('4444888813710310', 'Номер карты Visa скопирован!')" class="cursor-pointer bg-gray-900 text-white p-2.5 rounded-xl flex items-center justify-between hover:opacity-90 transition">
+                    <div>
+                        <div class="text-[10px] text-gray-400 uppercase">Карта VISA</div>
+                        <div class="font-mono font-bold text-sm tracking-wider">4444 8888 1371 0310</div>
+                    </div>
+                    <span class="text-xs bg-white/20 px-2 py-1 rounded"><i class="far fa-copy"></i> Копия</span>
+                </div>
+
+                <div onclick="copyText('882004952', 'Номер Alif Mobi скопирован!')" class="cursor-pointer bg-emerald-600 text-white p-2.5 rounded-xl flex items-center justify-between hover:opacity-90 transition">
+                    <div>
+                        <div class="text-[10px] text-emerald-100 uppercase">Alif Mobi</div>
+                        <div class="font-mono font-bold text-sm tracking-wider">882 00 49 52</div>
+                    </div>
+                    <span class="text-xs bg-white/20 px-2 py-1 rounded"><i class="far fa-copy"></i> Копия</span>
+                </div>
+            </div>
+
+            <!-- Форма с загрузкой скриншота чека -->
+            <form action="/order" method="POST" enctype="multipart/form-data" class="mt-3 space-y-3">
+                <input type="hidden" name="product_id" value="{{ product.id }}">
+                <input type="hidden" name="mode" id="formMode" value="group">
+                <input type="hidden" name="selected_size" id="formSize" value="{{ sizes[0] }}">
+
+                <div class="bg-blue-50 border-2 border-dashed border-blue-300 rounded-xl p-3">
+                    <label class="text-xs font-bold text-blue-900 block mb-1">
+                        <i class="fas fa-file-invoice-dollar mr-1"></i> 2. Прикрепите скриншот чека об оплате:
+                    </label>
+                    <input type="file" name="receipt" accept="image/*" required class="w-full text-xs text-gray-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-gray-700">Ваш телефон или Telegram (@username)</label>
+                    <input type="text" name="customer_phone" required placeholder="+992 ... или @username" class="w-full border rounded-lg px-3 py-2 text-xs mt-1">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-700">Город и адрес доставки</label>
+                    <input type="text" name="address" required placeholder="Например: г. Душанбе, Зарафшон..." class="w-full border rounded-lg px-3 py-2 text-xs mt-1">
+                </div>
+
+                <button type="submit" class="w-full pdd-red text-white font-bold py-2.5 rounded-xl text-xs shadow hover:opacity-95 transition">
+                    Отправить чек и оформить заказ
+                </button>
+            </form>
+
+            <a href="https://t.me/ddavlatovvv" target="_blank" class="mt-2 w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-2 transition">
+                <i class="fab fa-telegram-plane text-blue-500"></i> Написать в поддержку @ddavlatovvv
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const photos = {{ photos | tojson }};
+        let currentIdx = 0;
+
+        function setPhoto(idx) {
+            currentIdx = idx;
+            document.getElementById('mainPhoto').src = photos[currentIdx];
+            document.getElementById('photoCounter').innerText = (currentIdx + 1) + ' / ' + photos.length;
+            document.querySelectorAll('.thumb').forEach((el, i) => {
+                el.classList.toggle('active', i === currentIdx);
+                el.classList.toggle('border-transparent', i !== currentIdx);
+            });
+        }
+
+        function prevPhoto() { setPhoto((currentIdx - 1 + photos.length) % photos.length); }
+        function nextPhoto() { setPhoto((currentIdx + 1) % photos.length); }
+
+        function selectSize(btn, size) {
+            document.querySelectorAll('.size-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('chosenSizeLabel').innerText = size;
+            document.getElementById('modalSizeText').innerText = size;
+            document.getElementById('formSize').value = size;
+        }
+
+        function openCheckout(mode, price) {
+            document.getElementById('formMode').value = mode;
+            document.getElementById('modalTotal').innerText = Math.round(price);
+            document.getElementById('modalPrepay').innerText = Math.round(price / 2);
+            document.getElementById('checkoutModal').classList.remove('hidden');
+        }
+
+        function copyText(text, msg) {
+            navigator.clipboard.writeText(text);
+            alert(msg);
+        }
+    </script>
+</body>
+</html>

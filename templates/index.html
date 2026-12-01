@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ILYAS SHOP — Маркетплейс совместных покупок</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f4f4; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .pdd-red { background-color: #e02e24; }
+        .pdd-red-text { color: #e02e24; }
+    </style>
+</head>
+<body class="pb-16">
+
+    <!-- Шапка -->
+    <header class="pdd-red text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a href="/" class="flex items-center gap-2 text-2xl font-black tracking-tight">
+                <span class="bg-white text-[#e02e24] px-2 py-0.5 rounded-lg">ILYAS</span>
+                <span>SHOP</span>
+            </a>
+
+            <form action="/" method="GET" class="flex-1 max-w-xl flex">
+                <input type="text" name="search" value="{{ search }}" placeholder="Поиск кроссовок, курток, кардиганов, туфель..."
+                       class="w-full px-4 py-2 rounded-l-full text-gray-800 focus:outline-none text-sm">
+                <button type="submit" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-5 py-2 rounded-r-full text-sm transition">
+                    Найти
+                </button>
+            </form>
+
+            <div class="flex items-center gap-2 text-sm">
+                <a href="/admin" class="bg-yellow-400 text-gray-900 px-3 py-2 rounded-full font-bold hover:bg-yellow-300 transition">
+                    <i class="fas fa-receipt"></i> Чеки / Заказы
+                </a>
+
+                <a href="https://t.me/ddavlatovvv" target="_blank" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-full font-bold transition flex items-center gap-1.5">
+                    <i class="fab fa-telegram-plane"></i> Поддержка
+                </a>
+
+                <button onclick="openModal('addProductModal')" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-full font-medium transition hidden sm:inline-block">
+                    <i class="fas fa-plus"></i> Товар
+                </button>
+
+                {% if user %}
+                    <div class="flex items-center gap-2 bg-black/20 px-3 py-1.5 rounded-full">
+                        <span class="font-semibold">{{ user }}</span>
+                        <a href="/logout" class="text-xs text-red-200 hover:text-white">(Выйти)</a>
+                    </div>
+                {% else %}
+                    <button onclick="openModal('authModal')" class="bg-white text-[#e02e24] font-bold px-4 py-2 rounded-full shadow hover:bg-gray-100 transition">
+                        Войти
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Категории -->
+        <div class="bg-white text-gray-700 border-b">
+            <div class="max-w-6xl mx-auto px-4 flex gap-6 overflow-x-auto py-2.5 text-sm font-medium">
+                {% for cat in categories %}
+                    <a href="/?category={{ cat }}"
+                       class="whitespace-nowrap pb-1 transition {{ 'pdd-red-text border-b-2 border-[#e02e24] font-bold' if current_cat == cat else 'hover:text-[#e02e24]' }}">
+                        {{ cat }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Уведомления -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="max-w-6xl mx-auto px-4 mt-3 space-y-2">
+                {% for category, message in messages %}
+                    <div class="p-3 rounded-xl text-sm font-medium {{ 'bg-green-100 text-green-900 border border-green-300' if category == 'success' else 'bg-red-100 text-red-900 border border-red-300' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Плашка условий -->
+    <div class="max-w-6xl mx-auto px-4 mt-4">
+        <div class="bg-gradient-to-r from-[#e02e24] to-[#ff5e3a] rounded-xl p-4 text-white shadow flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-yellow-400 text-gray-900 text-xs font-extrabold px-2 py-0.5 rounded uppercase">Прямые цены Pinduoduo</span>
+                    <h2 class="font-bold text-base sm:text-lg">Кроссовки от 85 сом. • Доставка 15–25 дней • Оплата 50%</h2>
+                </div>
+                <p class="text-xs text-red-100 mt-1">Нажми на товар, выбери размер, оплати 50% на Visa или Alif Mobi и загрузи чек прямо на сайте.</p>
+            </div>
+            <a href="https://t.me/ddavlatovvv" target="_blank" class="bg-white text-[#e02e24] font-bold text-xs px-4 py-2 rounded-lg shadow hover:bg-gray-100 transition">
+                <i class="fab fa-telegram-plane mr-1"></i> @ddavlatovvv
+            </a>
+        </div>
+    </div>
+
+    <!-- Каталог -->
+    <main class="max-w-6xl mx-auto px-4 mt-5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            {% for p in products %}
+            {% set first_img = p.images.split('|')[0] %}
+            <a href="/product/{{ p.id }}" class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col justify-between border border-gray-100 group">
+                <div>
+                    <div class="relative aspect-square bg-gray-100 overflow-hidden">
+                        <img src="{{ first_img }}" alt="{{ p.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-2 left-2 pdd-red text-white text-[11px] font-bold px-2 py-0.5 rounded">
+                            {{ p.badge }}
+                        </span>
+                        <span class="absolute bottom-2 left-2 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded">
+                            <i class="fas fa-images mr-1"></i> 3 фото
+                        </span>
+                        <span class="absolute bottom-2 right-2 bg-yellow-400 text-gray-900 font-bold text-[10px] px-2 py-0.5 rounded">
+                            15-25 дн.
+                        </span>
+                    </div>
+
+                    <div class="p-3">
+                        <h3 class="text-sm font-medium text-gray-800 line-clamp-2 h-10 leading-snug group-hover:text-[#e02e24] transition">
+                            {{ p.title }}
+                        </h3>
+
+                        <div class="mt-2 flex flex-wrap gap-1">
+                            {% for sz in p.sizes.split(',')[:4] %}
+                                <span class="text-[10px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded border border-gray-200">{{ sz.strip() }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mt-2.5 flex items-baseline gap-2">
+                            <span class="pdd-red-text font-black text-xl">{{ "%.0f"|format(p.group_price) }} <span class="text-xs font-normal">сом.</span></span>
+                            <span class="text-gray-400 text-xs line-through">{{ "%.0f"|format(p.solo_price) }} сом.</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-gray-400 mt-1">
+                            <span>Продано: {{ p.sold_count }}+</span>
+                            <span class="text-green-600 font-semibold">Предоплата 50%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-3 pb-3">
+                    <div class="w-full pdd-red text-white text-center py-2 rounded-lg text-xs font-bold">
+                        Смотреть фото и купить
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- Модалка Вход/Регистрация -->
+    <div id="authModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 relative shadow-2xl">
+            <button onclick="closeModal('authModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-2xl">&times;</button>
+            <div class="text-center mb-5">
+                <h2 class="text-2xl font-black pdd-red-text">ILYAS SHOP</h2>
+                <p class="text-xs text-gray-500 mt-1">Вход и регистрация через Gmail или номер телефона</p>
+            </div>
+            <div class="flex border-b mb-4 text-sm font-bold">
+                <button id="tabLogin" onclick="switchAuth('login')" class="w-1/2 pb-2 border-b-2 border-[#e02e24] pdd-red-text">Вход</button>
+                <button id="tabReg" onclick="switchAuth('reg')" class="w-1/2 pb-2 text-gray-400">Регистрация</button>
+            </div>
+            <form id="loginForm" action="/login" method="POST" class="space-y-3">
+                <input type="text" name="contact" required placeholder="Gmail или номер телефона (+992...)" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <input type="password" name="password" required placeholder="Пароль" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <button type="submit" class="w-full pdd-red text-white font-bold py-2.5 rounded-lg text-sm">Войти</button>
+            </form>
+            <form id="regForm" action="/register" method="POST" class="space-y-3 hidden">
+                <input type="text" name="name" required placeholder="Ваше имя" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <input type="text" name="contact" required placeholder="Gmail или номер телефона (+992...)" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <input type="password" name="password" required placeholder="Придумайте пароль" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <button type="submit" class="w-full pdd-red text-white font-bold py-2.5 rounded-lg text-sm">Создать аккаунт</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модалка добавления товара -->
+    <div id="addProductModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 relative shadow-2xl">
+            <button onclick="closeModal('addProductModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-2xl">&times;</button>
+            <h2 class="text-lg font-bold text-gray-800 mb-4">Добавить новый товар</h2>
+            <form action="/add_product" method="POST" class="space-y-3">
+                <input type="text" name="title" required placeholder="Название товара" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <select name="category" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <option value="Женские кроссовки">Женские кроссовки</option>
+                    <option value="Женская обувь">Женская обувь</option>
+                    <option value="Женские куртки">Женские куртки</option>
+                    <option value="Кардиганы">Кардиганы</option>
+                    <option value="Кроссовки">Кроссовки</option>
+                    <option value="Классика">Классика</option>
+                    <option value="Куртки">Куртки</option>
+                    <option value="Гейминг">Гейминг</option>
+                </select>
+                <input type="text" name="sizes" required placeholder="Размеры (например: 37, 38, 39, 40 или S, M, L)" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" name="solo_price" required placeholder="Обычная цена (сом.)" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <input type="number" name="group_price" required placeholder="Цена в группе (сом.)" class="w-full border rounded-lg px-3 py-2 text-sm">
+                </div>
+                <input type="text" name="description" placeholder="Описание товара" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <input type="url" name="image_url" placeholder="Ссылка на фото (https://...)" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <button type="submit" class="w-full pdd-red text-white font-bold py-2.5 rounded-lg text-sm">Опубликовать</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function switchAuth(mode) {
+            document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+            document.getElementById('regForm').classList.toggle('hidden', mode === 'login');
+            document.getElementById('tabLogin').className = mode === 'login' ? 'w-1/2 pb-2 border-b-2 border-[#e02e24] pdd-red-text' : 'w-1/2 pb-2 text-gray-400';
+            document.getElementById('tabReg').className = mode !== 'login' ? 'w-1/2 pb-2 border-b-2 border-[#e02e24] pdd-red-text' : 'w-1/2 pb-2 text-gray-400';
+        }
+    </script>
+</body>
+</html>

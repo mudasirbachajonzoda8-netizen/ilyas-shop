@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказы и Чеки — ILYAS SHOP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-5xl mx-auto">
+        <div class="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm mb-4">
+            <h1 class="text-xl font-black text-[#e02e24]">ILYAS SHOP — Все заказы и чеки ({{ orders|length }})</h1>
+            <a href="/" class="bg-gray-800 text-white px-4 py-2 rounded-lg text-xs font-bold">← На главную</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for o in orders %}
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex gap-4">
+                <div class="w-28 h-36 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 border">
+                    {% if o.receipt_file %}
+                        <a href="/static/receipts/{{ o.receipt_file }}" target="_blank">
+                            <img src="/static/receipts/{{ o.receipt_file }}" class="w-full h-full object-cover" title="Нажми чтобы увеличить чек">
+                        </a>
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-xs text-gray-400 text-center p-2">Нет фото чека</div>
+                    {% endif %}
+                </div>
+                <div class="flex-1 text-xs space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="font-black text-sm text-gray-900">Заказ #{{ o.id }}</span>
+                        <span class="text-gray-400">{{ o.created_at }}</span>
+                    </div>
+                    <div class="font-bold text-gray-800">{{ o.product_title }}</div>
+                    <div>Размер: <span class="bg-red-100 text-[#e02e24] font-bold px-2 py-0.5 rounded">{{ o.size }}</span></div>
+                    <div>Предоплата 50%: <b class="text-green-600">{{ "%.0f"|format(o.prepay_amount) }} сом.</b> (Всего: {{ "%.0f"|format(o.total_price) }} сом.)</div>
+                    <div>Клиент: <b>{{ o.customer_phone }}</b></div>
+                    <div>Адрес: <b>{{ o.address }}</b></div>
+                    {% if o.receipt_file %}
+                        <a href="/static/receipts/{{ o.receipt_file }}" target="_blank" class="inline-block mt-1 text-blue-600 underline font-bold">Открыть чек на весь экран ↗</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+                <div class="bg-white p-8 rounded-xl text-center text-gray-500 col-span-2">Пока заказов нет.</div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
