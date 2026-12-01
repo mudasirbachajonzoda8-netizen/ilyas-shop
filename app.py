@@ -515,3 +515,44 @@ def add_product():
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
+# Чехлы на разные модели телефонов
+    case_photos = [
+        "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=700&q=80",
+        "https://images.unsplash.com/photo-1541877944-ac82a091518a?w=700&q=80",
+        "https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=700&q=80",
+        "https://images.unsplash.com/photo-1512054502232-10a0a035d672?w=700&q=80",
+        "https://images.unsplash.com/photo-1556656793-08538906a9f8?w=700&q=80",
+        "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=700&q=80",
+    ]
+    phone_models = [
+        ("iPhone 11 / 12 / 13 / 14 / 15 / 16 Pro Max", "iPhone 11, iPhone 12, iPhone 13, iPhone 14, iPhone 15, iPhone 16 Pro Max"),
+        ("Samsung Galaxy S22 / S23 / S24 / A54 / A55", "Galaxy S22, Galaxy S23, Galaxy S24, Galaxy A54, Galaxy A55"),
+        ("Xiaomi / Redmi Note 12 / Note 13 / Poco X6", "Redmi Note 12, Redmi Note 13, Poco X6, Poco F6"),
+        ("Realme 11 / 12 / C55 / GT", "Realme 11, Realme 12, Realme C55, Realme GT"),
+        ("Huawei / Honor X7 / X8 / X9 / 90 / 200", "Honor X7b, Honor X8b, Honor X9b, Honor 200, Huawei Nova"),
+        ("Tecno Spark / Camon / Infinix Hot / Note", "Tecno Spark 20, Tecno Camon 30, Infinix Hot 40, Infinix Note 40"),
+    ]
+    case_types = [
+        ("Чехол силиконовый soft-touch", 30, 50),
+        ("Чехол противоударный с защитой камеры", 40, 65),
+        ("Чехол с кольцом-держателем", 45, 70),
+        ("Прозрачный чехол с усиленными углами", 28, 45),
+        ("Чехол матовый полупрозрачный", 35, 55),
+        ("Чехол с принтом в стиле PDD", 36, 58),
+    ]
+
+    cs_idx = 0
+    for model_label, model_sizes in phone_models:
+        for c_name, gp, sp in case_types:
+            cs_idx += 1
+            p1 = case_photos[cs_idx % len(case_photos)]
+            p2 = case_photos[(cs_idx + 2) % len(case_photos)]
+            p3 = case_photos[(cs_idx + 4) % len(case_photos)]
+            items.append((
+                f"{c_name} на {model_label}",
+                "Чехлы",
+                gp,
+                sp,
+                model_sizes,
+                _pack_imgs([p1, p2, p3]),
+            ))
